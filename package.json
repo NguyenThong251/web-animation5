@@ -1,0 +1,8 @@
+{
+  "name": "donmolinico",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Faithful 1:1 clone of donmolinico.es (Nuxt 2 SPA), captured live",
+  "scripts": { "dev": "node server.mjs public 3400", "start": "node server.mjs public 3400" }
+}
