@@ -37,11 +37,20 @@ jobs:
             -e "s#basePath:\"/\"#basePath:\"$BP/\"#g" \
             -e "s#assetsPath:\"/_nuxt/\"#assetsPath:\"$BP/_nuxt/\"#g" \
             _site/index.html
-          # JS chunks: every "/_nuxt/ literal (webpack .p publicPath + icons) and
-          # the CSS-in-JS @font-face url(/fonts/...).
+          # JS chunks: every "/_nuxt/ literal (webpack .p publicPath + icons),
+          # the CSS-in-JS @font-face url(/fonts/...) and the Workbox
+          # service worker registration ("/sw.js", scope "/").
           find _site/_nuxt -name '*.js' -print0 | xargs -0 sed -i \
             -e "s#\"/_nuxt/#\"$BP/_nuxt/#g" \
-            -e "s#url(/fonts/#url($BP/fonts/#g"
+            -e "s#url(/fonts/#url($BP/fonts/#g" \
+            -e "s#\"/sw.js\",{scope:\"/\"}#\"$BP/sw.js\",{scope:\"$BP/\"}#g"
+          # sw.js: precache the subpath start URL and cache the subpath _nuxt/.
+          sed -i \
+            -e "s#\"url\":\"/?standalone=true\"#\"url\":\"$BP/?standalone=true\"#g" \
+            -e "s#\"urlPattern\":\"/_nuxt/\"#\"urlPattern\":\"$BP/_nuxt/\"#g" \
+            _site/sw.js
+          grep -q "\"$BP/sw.js\",{scope:\"$BP/\"}" _site/_nuxt/*.js
+          grep -q "\"url\":\"$BP/?standalone=true\"" _site/sw.js
           # SPA deep-link fallback + disable Jekyll (the _nuxt dir).
           cp _site/index.html _site/404.html
           touch _site/.nojekyll
